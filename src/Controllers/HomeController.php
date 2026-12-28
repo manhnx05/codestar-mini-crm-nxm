@@ -10,9 +10,6 @@ final class HomeController
         if (empty($_SESSION['user'])) {
             \App\Support\redirect('/login');
         }
-        if (($_SESSION['user']['role'] ?? '') === 'admin') {
-            \App\Support\redirect('/courses');
-        }
-        \App\Support\render('home', ['title' => 'Codestar CRM']);
+        \App\Support\redirect(($_SESSION['user']['role'] ?? '') === 'admin' ? '/courses' : '/enrollments');
     }
 }

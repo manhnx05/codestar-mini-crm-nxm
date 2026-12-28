@@ -4,16 +4,19 @@ declare(strict_types=1);
 use App\Controllers\AuthController;
 use App\Controllers\ClassroomController;
 use App\Controllers\CourseController;
+use App\Controllers\EnrollmentController;
 use App\Controllers\HomeController;
 use App\Controllers\StudentController;
 use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
 use App\Repositories\ClassroomRepository;
 use App\Repositories\CourseRepository;
+use App\Repositories\EnrollmentRepository;
 use App\Repositories\StudentRepository;
 use App\Services\AuthService;
 use App\Services\ClassroomService;
 use App\Services\CourseService;
+use App\Services\EnrollmentService;
 use App\Services\StudentService;
 use App\Support\Database;
 use App\Support\Router;
@@ -53,6 +56,7 @@ try {
     $courses = new CourseRepository($db);
     $classrooms = new ClassroomRepository($db);
     $students = new StudentRepository($db);
+    $enrollments = new EnrollmentRepository($db);
 
     $controllers = [
         'HomeController' => new HomeController(),
@@ -60,6 +64,7 @@ try {
         'CourseController' => new CourseController(new CourseService($courses)),
         'ClassroomController' => new ClassroomController(new ClassroomService($classrooms, $db)),
         'StudentController' => new StudentController(new StudentService($students)),
+        'EnrollmentController' => new EnrollmentController(new EnrollmentService($enrollments, $db)),
     ];
 
     $router = new Router();
@@ -90,6 +95,13 @@ try {
     $router->add('GET', '/students/edit', 'StudentController@edit', $admin);
     $router->add('POST', '/students/update', 'StudentController@update', $admin);
     $router->add('POST', '/students/delete', 'StudentController@delete', $admin);
+
+    $router->add('GET', '/enrollments', 'EnrollmentController@index', $auth);
+    $router->add('GET', '/enrollments/create', 'EnrollmentController@create', $auth);
+    $router->add('POST', '/enrollments', 'EnrollmentController@store', $auth);
+    $router->add('GET', '/enrollments/edit', 'EnrollmentController@edit', $admin);
+    $router->add('POST', '/enrollments/update', 'EnrollmentController@update', $admin);
+    $router->add('POST', '/enrollments/delete', 'EnrollmentController@delete', $admin);
 
     $router->dispatch($controllers);
 } catch (Throwable $exception) {
