@@ -36,6 +36,7 @@ declare(strict_types=1);
                 <div class="navbar-nav me-auto">
                     <?php if (($_SESSION['user']['role'] ?? '') === 'admin'): ?>
                         <a class="nav-link" href="/courses">Khóa học</a>
+                        <a class="nav-link" href="/classrooms">Lớp học</a>
                     <?php else: ?>
                     <?php endif; ?>
                 </div>
