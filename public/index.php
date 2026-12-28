@@ -6,17 +6,20 @@ use App\Controllers\ClassroomController;
 use App\Controllers\CourseController;
 use App\Controllers\EnrollmentController;
 use App\Controllers\HomeController;
+use App\Controllers\ReportController;
 use App\Controllers\StudentController;
 use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
 use App\Repositories\ClassroomRepository;
 use App\Repositories\CourseRepository;
 use App\Repositories\EnrollmentRepository;
+use App\Repositories\ReportRepository;
 use App\Repositories\StudentRepository;
 use App\Services\AuthService;
 use App\Services\ClassroomService;
 use App\Services\CourseService;
 use App\Services\EnrollmentService;
+use App\Services\ReportService;
 use App\Services\StudentService;
 use App\Support\Database;
 use App\Support\Router;
@@ -65,6 +68,7 @@ try {
         'ClassroomController' => new ClassroomController(new ClassroomService($classrooms, $db)),
         'StudentController' => new StudentController(new StudentService($students)),
         'EnrollmentController' => new EnrollmentController(new EnrollmentService($enrollments, $db)),
+        'ReportController' => new ReportController(new ReportService(new ReportRepository($db))),
     ];
 
     $router = new Router();
@@ -102,6 +106,7 @@ try {
     $router->add('GET', '/enrollments/edit', 'EnrollmentController@edit', $admin);
     $router->add('POST', '/enrollments/update', 'EnrollmentController@update', $admin);
     $router->add('POST', '/enrollments/delete', 'EnrollmentController@delete', $admin);
+    $router->add('GET', '/reports', 'ReportController@index', $admin);
 
     $router->dispatch($controllers);
 } catch (Throwable $exception) {
