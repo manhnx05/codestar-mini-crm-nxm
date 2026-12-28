@@ -5,6 +5,7 @@ use App\Controllers\AuthController;
 use App\Controllers\ClassroomController;
 use App\Controllers\CourseController;
 use App\Controllers\HomeController;
+use App\Controllers\StudentController;
 use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
 use App\Repositories\ClassroomRepository;
@@ -13,6 +14,7 @@ use App\Repositories\StudentRepository;
 use App\Services\AuthService;
 use App\Services\ClassroomService;
 use App\Services\CourseService;
+use App\Services\StudentService;
 use App\Support\Database;
 use App\Support\Router;
 use Monolog\Handler\StreamHandler;
@@ -57,6 +59,7 @@ try {
         'AuthController' => new AuthController(new AuthService($students)),
         'CourseController' => new CourseController(new CourseService($courses)),
         'ClassroomController' => new ClassroomController(new ClassroomService($classrooms, $db)),
+        'StudentController' => new StudentController(new StudentService($students)),
     ];
 
     $router = new Router();
@@ -80,6 +83,13 @@ try {
     $router->add('GET', '/classrooms/edit', 'ClassroomController@edit', $admin);
     $router->add('POST', '/classrooms/update', 'ClassroomController@update', $admin);
     $router->add('POST', '/classrooms/delete', 'ClassroomController@delete', $admin);
+
+    $router->add('GET', '/students', 'StudentController@index', $admin);
+    $router->add('GET', '/students/create', 'StudentController@create', $admin);
+    $router->add('POST', '/students', 'StudentController@store', $admin);
+    $router->add('GET', '/students/edit', 'StudentController@edit', $admin);
+    $router->add('POST', '/students/update', 'StudentController@update', $admin);
+    $router->add('POST', '/students/delete', 'StudentController@delete', $admin);
 
     $router->dispatch($controllers);
 } catch (Throwable $exception) {
