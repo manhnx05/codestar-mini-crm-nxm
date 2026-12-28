@@ -10,6 +10,6 @@ final class HomeController
         if (empty($_SESSION['user'])) {
             \App\Support\redirect('/login');
         }
-        \App\Support\redirect(($_SESSION['user']['role'] ?? '') === 'admin' ? '/courses' : '/enrollments');
+        \App\Support\redirect(($_SESSION['user']['role'] ?? '') === 'admin' ? '/reports' : '/enrollments');
     }
 }

@@ -39,6 +39,7 @@ declare(strict_types=1);
                         <a class="nav-link" href="/classrooms">Lớp học</a>
                         <a class="nav-link" href="/students">Học viên</a>
                         <a class="nav-link" href="/enrollments">Đăng ký</a>
+                        <a class="nav-link" href="/reports">Báo cáo</a>
                     <?php else: ?>
                         <a class="nav-link" href="/enrollments">Lớp của tôi</a>
                         <a class="nav-link" href="/enrollments/create">Đăng ký lớp</a>
