@@ -23,7 +23,7 @@ final class AuthController
         $password = (string) ($_POST['password'] ?? '');
         if ($this->auth->login($email, $password)) {
             \App\Support\flash('success', 'Đăng nhập thành công. Chào mừng bạn!');
-            \App\Support\redirect(($_SESSION['user']['role'] ?? '') === 'admin' ? '/' : '/');
+            \App\Support\redirect(($_SESSION['user']['role'] ?? '') === 'admin' ? '/courses' : '/');
         }
         \App\Support\flash('error', 'Email hoặc mật khẩu không chính xác.');
         \App\Support\redirect('/login');

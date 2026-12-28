@@ -2,11 +2,14 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\CourseController;
 use App\Controllers\HomeController;
 use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
+use App\Repositories\CourseRepository;
 use App\Repositories\StudentRepository;
 use App\Services\AuthService;
+use App\Services\CourseService;
 use App\Support\Database;
 use App\Support\Router;
 use Monolog\Handler\StreamHandler;
@@ -42,11 +45,13 @@ set_exception_handler(static function (Throwable $exception) use ($logger): void
 
 try {
     $db = Database::connection();
+    $courses = new CourseRepository($db);
     $students = new StudentRepository($db);
 
     $controllers = [
         'HomeController' => new HomeController(),
         'AuthController' => new AuthController(new AuthService($students)),
+        'CourseController' => new CourseController(new CourseService($courses)),
     ];
 
     $router = new Router();
@@ -57,6 +62,12 @@ try {
 
     $auth = [AuthMiddleware::class];
     $admin = [AuthMiddleware::class, AdminMiddleware::class];
+    $router->add('GET', '/courses', 'CourseController@index', $admin);
+    $router->add('GET', '/courses/create', 'CourseController@create', $admin);
+    $router->add('POST', '/courses', 'CourseController@store', $admin);
+    $router->add('GET', '/courses/edit', 'CourseController@edit', $admin);
+    $router->add('POST', '/courses/update', 'CourseController@update', $admin);
+    $router->add('POST', '/courses/delete', 'CourseController@delete', $admin);
 
     $router->dispatch($controllers);
 } catch (Throwable $exception) {
