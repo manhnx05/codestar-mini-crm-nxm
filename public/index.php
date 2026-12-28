@@ -2,13 +2,16 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\ClassroomController;
 use App\Controllers\CourseController;
 use App\Controllers\HomeController;
 use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
+use App\Repositories\ClassroomRepository;
 use App\Repositories\CourseRepository;
 use App\Repositories\StudentRepository;
 use App\Services\AuthService;
+use App\Services\ClassroomService;
 use App\Services\CourseService;
 use App\Support\Database;
 use App\Support\Router;
@@ -46,12 +49,14 @@ set_exception_handler(static function (Throwable $exception) use ($logger): void
 try {
     $db = Database::connection();
     $courses = new CourseRepository($db);
+    $classrooms = new ClassroomRepository($db);
     $students = new StudentRepository($db);
 
     $controllers = [
         'HomeController' => new HomeController(),
         'AuthController' => new AuthController(new AuthService($students)),
         'CourseController' => new CourseController(new CourseService($courses)),
+        'ClassroomController' => new ClassroomController(new ClassroomService($classrooms, $db)),
     ];
 
     $router = new Router();
@@ -68,6 +73,13 @@ try {
     $router->add('GET', '/courses/edit', 'CourseController@edit', $admin);
     $router->add('POST', '/courses/update', 'CourseController@update', $admin);
     $router->add('POST', '/courses/delete', 'CourseController@delete', $admin);
+
+    $router->add('GET', '/classrooms', 'ClassroomController@index', $auth);
+    $router->add('GET', '/classrooms/create', 'ClassroomController@create', $admin);
+    $router->add('POST', '/classrooms', 'ClassroomController@store', $admin);
+    $router->add('GET', '/classrooms/edit', 'ClassroomController@edit', $admin);
+    $router->add('POST', '/classrooms/update', 'ClassroomController@update', $admin);
+    $router->add('POST', '/classrooms/delete', 'ClassroomController@delete', $admin);
 
     $router->dispatch($controllers);
 } catch (Throwable $exception) {
